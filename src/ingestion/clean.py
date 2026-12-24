@@ -1,16 +1,19 @@
 from extract import Page, extract_pages
 from pathlib import Path
 from collections import Counter
-
+import re
 
 
 def main():
     PDF_FILENAME = Path(__file__).resolve().parents[2] / "data/6_mediation_conso/lma_cahier_005_prescription_biennale.pdf"
     pages = extract_pages(PDF_FILENAME, "ME06")
-    print(find_repeated_lines(pages))
+    repeated = find_repeated_lines(pages)
+    for page in pages:
+        text = clean_text(page.text, repeated)
+        for m in re.finditer(r"\S*-\n\s*\S+", text):
+            print(page.page, repr(m.group()))
     
 
-    
     
 def find_repeated_lines(pages: list[Page]) -> set[str]:
     counter = Counter()
@@ -25,6 +28,17 @@ def find_repeated_lines(pages: list[Page]) -> set[str]:
                 
     return repeated
     
+    
+def clean_text(text: str, repeated: set[str]) -> str:
+    kept = []
+    regex = r"\d+/\d+"
+    for line in text.split("\n"):
+        if line.strip() in repeated or re.fullmatch(regex, line.strip()):
+            continue
+        kept.append(line.strip())
+    text = "\n".join(kept).strip()
+    return re.sub(r"(\S)-\n(\S)", r"\1-\2", text)
+        
 
     
 if __name__ == "__main__":
