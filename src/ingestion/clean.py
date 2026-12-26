@@ -16,15 +16,18 @@ def main():
 
     
 def find_repeated_lines(pages: list[Page]) -> set[str]:
+    pages_with_text = [page for page in pages if page.text.strip()]
+    if len(pages_with_text) < 2:
+        return set()
     counter = Counter()
-    for page in pages:
+    for page in pages_with_text:
         lines = set()
         for line in page.text.split("\n"):
             if line.strip():
                 lines.add(line.strip())
         counter.update(lines)
     
-    repeated = {key for key, value in counter.items() if value > len(pages)/2}
+    repeated = {key for key, value in counter.items() if value > len(pages_with_text)/2}
                 
     return repeated
     
