@@ -1,4 +1,4 @@
-from extract import Page, extract_pages
+from ingestion.extract import Page, extract_pages
 from pathlib import Path
 from collections import Counter
 import re
@@ -40,6 +40,9 @@ def clean_text(text: str, repeated: set[str]) -> str:
             continue
         kept.append(line.strip())
     text = "\n".join(kept).strip()
+    text = text.replace("\xad\n", "") 
+    text = text.replace("\xad", "")
+    text = text.replace("\xa0", " ")
     return re.sub(r"(\S)-\n(\S)", r"\1-\2", text)
         
 

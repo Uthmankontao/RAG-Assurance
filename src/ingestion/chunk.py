@@ -1,5 +1,5 @@
-from extract import Page, extract_pages
-from clean import clean_text, find_repeated_lines
+from ingestion.extract import Page, extract_pages
+from ingestion.clean import clean_text, find_repeated_lines
 from dataclasses import dataclass
 from pathlib import Path
 
